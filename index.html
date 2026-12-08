@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3EEE8">
+<meta name="description" content="Wiedza i ćwiczenia dla osób LGBTQ+ w terapii: samotność, wstyd, seks i bliskość, związki. Dzienniki i raport na sesję.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Przystań">
+<meta name="robots" content="noindex">
+<meta name="author" content="Mateusz Perdek, Terapia Perdek">
+<meta name="copyright" content="© 2026 Mateusz Perdek, Terapia Perdek. Wszelkie prawa zastrzeżone.">
+<!-- © 2026 Mateusz Perdek, Terapia Perdek. Wszelkie prawa zastrzeżone. Kopiowanie i rozpowszechnianie bez pisemnej zgody autora zabronione. -->
+<title>Przystań – Terapia Perdek</title>
+<meta name="claude:search" content="Mobilna aplikacja dla osób LGBTQ+ w psychoterapii: moduły wiedzy o stresie mniejszościowym, wstydzie, samotności, seksie i związkach oraz ćwiczenia i dzienniki do wypełniania między sesjami. Wpisy zapisują się tylko w telefonie, a przed sesją powstaje raport dla terapeuty. Spokojny granatowo-kremowy wygląd z dolnym paskiem zakładek, jak aplikacja do samopomocy.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="top">
+  <button id="hdr-back" class="iconbtn" aria-label="Wstecz" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <svg class="logo" viewBox="0 0 44 40" aria-hidden="true"><path d="M5 22a17 17 0 0 1 34 0" style="fill:none;stroke:var(--rose);stroke-width:3.4"/><circle cx="15" cy="24" r="4.4"/><circle cx="29" cy="24" r="4.4"/><path d="M7.5 38a7.5 7.5 0 0 1 15 0zM21.5 38a7.5 7.5 0 0 1 15 0z"/></svg>
+  <span id="hdr-title">Przystań</span>
+  <span id="hdr-status" aria-live="polite"></span>
+  <a id="hdr-search" class="iconbtn" href="#/szukaj" aria-label="Szukaj"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+</header>
+<button id="update" class="update" hidden>Dostępna nowa wersja treści – dotknij, aby odświeżyć</button>
+<main id="main"><p class="lead">Ładowanie…</p></main>
+<nav class="tabbar" aria-label="Nawigacja">
+  <a href="#/" data-tab="start"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Start</span></a>
+  <a href="#/wiedza" data-tab="wiedza"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7M8 11h7"/></svg><span>Wiedza</span></a>
+  <a href="#/cwiczenia" data-tab="cwiczenia"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2.5 2.5L16 9"/></svg><span>Ćwiczenia</span></a>
+  <a href="#/raport" data-tab="raport"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Raport</span></a>
+  <a href="#/wiecej" data-tab="wiecej"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Więcej</span></a>
+</nav>
+<div id="toast" role="status"></div>
+<script src="./js/content-lessons.js"></script>
+<script src="./js/content-exercises.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
