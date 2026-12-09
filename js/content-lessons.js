@@ -76,11 +76,11 @@ const SVG = {
     <rect x="260" y="70" width="78" height="56" rx="10" class="f-soft"/><text x="299" y="96" text-anchor="middle" class="b">Reakcja</text><text x="299" y="113" text-anchor="middle" class="s">wybrana</text>
     <rect x="92" y="14" width="156" height="160" rx="14" class="f-zd"/>
     <text x="170" y="38" text-anchor="middle" class="t-w b">Przestrzeń wolności</text>
-    <text x="104" y="68" class="t-w s">S – zatrzymaj się</text>
-    <text x="104" y="92" class="t-w s">T – oddech, dystans</text>
-    <text x="104" y="116" class="t-w s">O – obserwuj i zapytaj:</text>
-    <text x="118" y="132" class="t-w s b">czego teraz chcę?</text>
-    <text x="104" y="156" class="t-w s">P – wybierz działanie</text>
+    <text x="104" y="66" class="t-w s">S – zatrzymaj się</text>
+    <text x="104" y="90" class="t-w s">T – krok w tył</text>
+    <text x="104" y="114" class="t-w s">O – obserwuj, tu i teraz:</text>
+    <text x="118" y="130" class="t-w s">dotknij, nazwij</text>
+    <text x="104" y="156" class="t-w s">P – działaj uważnie</text>
     <path d="M80 98h10M248 98h10" class="ln"/>
     <path d="M41 126 V184 H299 V128" class="ln dash"/>
     <text x="170" y="200" text-anchor="middle" class="s mute">automatyzm: reakcja bez przerwy</text>
@@ -779,7 +779,7 @@ const LEKCJE = [
 <div class="tip">Możesz nadać swoim trybom własne nazwy, np. „Mała Ja”, „Pan Wymagający”, „Szklana Ściana”. Własne nazwy łatwiej zapamiętać.</div>`},
 { id: "l3-2", etap: 5, min: 6, tytul: "Tryby dziecięce",
   opis: "Wrażliwe, Rozzłoszczone, Impulsywne i Szczęśliwe Dziecko.",
-  cwiczenia: ["tryby-dziecko", "stop-dziecko", "niechce"],
+  cwiczenia: ["tryby-dziecko", "niechce"],
   html: `
 <p>Tryby dziecięce to części nas, które czują jak dziecko: mocno, całym ciałem i tu i teraz. Są w nich dawne emocje i potrzeby, które kiedyś zostały bez odpowiedzi.</p>
 <div class="mode c-dz"><h4>Wrażliwe Dziecko</h4><p>Czuje smutek, lęk, samotność, wstyd, bezradność. Myśli: „Nikt mnie nie chce”, „Nie dam rady”. <b>Potrzebuje:</b> pocieszenia, bezpieczeństwa, ciepła, zapewnienia, że nie jest samo.</p></div>
@@ -832,7 +832,7 @@ const LEKCJE = [
 <div class="tip">Pytanie pomocnicze: „Przed czym ten tryb mnie teraz chroni?”.</div>`},
 { id: "l3-5", etap: 5, min: 5, tytul: "Zdrowy Dorosły",
   opis: "Część, którą wzmacniamy przez całą terapię.",
-  cwiczenia: ["tryby-zd", "zasoby", "karta"],
+  cwiczenia: ["tryby-zd", "zasoby", "zd-obraz", "zd-codziennie", "zd-3zdania", "karta"],
   html: `
 <p>Zdrowy Dorosły jest w każdym z nas, choć u niektórych ma mało miejsca. To część, która potrafi zatrzymać się, zobaczyć sytuację z dystansu i zadbać o siebie oraz o relacje.</p>
 <div class="mode c-zd"><h4>Co robi Zdrowy Dorosły?</h4>

@@ -4,7 +4,7 @@
 const CONFIG = {
   nazwa: "Przystań",
   gabinet: "Terapia Perdek",
-  wersja: "1.0.0",
+  wersja: "1.1.0",
   /* Adres wersji internetowej (GitHub Pages) – potrzebny w aplikacji natywnej do tworzenia linków z zadaniami */
   adresWWW: "https://mateuszperdek.github.io/przystan/",
   autor: "Mateusz Perdek, Terapia Perdek",
@@ -107,11 +107,10 @@ addEventListener("hashchange", render);
 
 /* ───────── NOWOŚCI (karta na ekranie Start, znika po „Rozumiem”) ───────── */
 const NOWOSCI = {
-  id: "2026-12-samotnosc",
-  tytul: "Zacznij od modułu o samotności",
-  tekst: "Samotność to sygnał, że potrzebujesz więzi, a nie powód do wstydu. Przeczytaj, jak działa jej błędne koło i jak łagodnie wracać do ludzi.",
-  przycisk: "Czytaj",
-  link: "#/lekcja/a3-1"
+  id: "2026-12-wersja-1-1",
+  tytul: "Nowości w aplikacji",
+  tekst: "Twoje karty przypominające znajdziesz teraz na ekranie Start. W etapie z ćwiczeniami Zdrowego Dorosłego czekają trzy nowe ćwiczenia, a dzienniki mają uporządkowane listy emocji i potrzeb.",
+  przycisk: "Zobacz ćwiczenia", link: "#/cwiczenia"
 };
 
 /* ───────── WYSZUKIWANIE ───────── */
@@ -189,6 +188,11 @@ function vStart(m) {
   if (!isStandalone() && !S.settings.hideInstall) {
     html += `<div class="card install"><b>Dodaj aplikację do ekranu głównego</b><p>Będzie działać jak zwykła aplikacja, także bez internetu.</p>${isIOS() ? `<p><b>Masz ją już na ekranie?</b> Otwórz ją z ikony. Tam są Twoje wpisy.</p>` : ""}
       <div class="row">${installEvt ? `<button class="btn" id="do-install">Zainstaluj</button>` : `<a class="btn" href="#/instalacja">Jak to zrobić?</a>`}<button class="btn ghost" id="hide-install">Nie teraz</button></div></div>`;
+  }
+
+  const karty = S.entries.filter(e => e.ex === "karta").sort((a, b) => (a.data.nazwa || "").localeCompare(b.data.nazwa || "", "pl"));
+  if (karty.length) {
+    html += `<h2 class="h2">Moje karty przypominające</h2><div class="list">${karty.map(e => `<a class="item" href="#/karta/${e.id}"><span class="tag t-karta">karta</span><span class="it">${esc(e.data.nazwa || "Karta bez nazwy")}</span>${ICON.chev}</a>`).join("")}</div>`;
   }
 
   html += `<h2 class="h2">Zadania od terapeuty</h2>`;
@@ -307,7 +311,7 @@ function vCwiczenie(m, p) {
     <a class="btn big" href="#/wpis/${ex.id}/nowy">+ ${ex.karta ? "Nowa karta" : "Nowy wpis"}</a>
     <details class="howto" ${es.length ? "" : "open"}><summary>Jak to zrobić? Dokładna instrukcja</summary>${opisHTML(ex)}${lessons.length ? `<p class="meta">Więcej w lekcji: ${lessons.map(l => `<a href="#/lekcja/${l.id}">${esc(l.tytul)}</a>`).join(", ")}</p>` : ""}</details>
     ${es.length ? `<h2 class="h2">${ex.karta ? "Moje karty" : "Moje wpisy"} (${es.length})</h2><div class="list">${es.map(e => ex.karta
-      ? `<a class="item" href="#/karta/${e.id}"><span class="it">${esc(e.data.nazwa || ex.tytul)}<small class="date">${fmtDT(e.when)}</small></span>${ICON.chev}</a>`
+      ? `<a class="item" href="#/karta/${e.id}"><span class="it">${esc(e.data.nazwa || ex.tytul)}${ex.bezDaty ? "" : `<small class="date">${fmtDT(e.when)}</small>`}</span>${ICON.chev}</a>`
       : `<a class="item" href="#/wpis/${ex.id}/${e.id}"><span class="it"><small class="date">${fmtDT(e.when)}</small>${esc(preview(e, ex))}</span>${ICON.chev}</a>`).join("")}</div>` : `<p class="empty">Nie ma jeszcze wpisów.</p>`}`;
 }
 
@@ -327,11 +331,29 @@ function fieldHTML(f, v, d) {
       return `<div class="fld${c}"><span class="lbl">${esc(f.l)} <output>${v == null ? "" : v + (f.t === "pct" ? "%" : "/10")}</output></span>${hint}<div class="scale" data-f="${f.id}" data-t="${f.t}">${vals.map(x => `<button type="button" data-v="${x}" class="${v === x ? "on" : ""}">${f.t === "pct" ? x : x}</button>`).join("")}</div>${f.lo || f.t === "pct" ? `<div class="ends"><span>${esc(f.lo || "wcale")}</span><span>${esc(f.hi || "całkowicie")}</span></div>` : ""}</div>`;
     }
     case "chips": case "choice": {
-      const sel = f.t === "chips" ? (v || []) : [v];
+      const sel = f.t === "chips" ? arr(v) : [v];
       return `<div class="fld${c}"><span class="lbl">${esc(f.l)}</span>${hint}<div class="chips" data-f="${f.id}" data-t="${f.t}">${f.o.map(o => `<button type="button" data-v="${esc(o)}" class="${sel.includes(o) ? "on" : ""}">${esc(o)}</button>`).join("")}</div>${f.inne ? `<input type="text" class="other" placeholder="Inne…" data-f="${f.id}_inne" value="${esc(d[f.id + "_inne"] || "")}">` : ""}</div>`;
     }
   }
   return "";
+}
+
+function polaHTML(ex, d) {
+  let out = "", open = false;
+  ex.pola.forEach(f => {
+    if (f.t === "sec" && open) { out += "</div></details>"; open = false; }
+    if (f.t === "sec" && f.zwin) {
+      const c = f.c ? " c-" + f.c : "";
+      const filled = ex.pola.slice(ex.pola.indexOf(f) + 1).findIndex(x => x.t === "sec");
+      const grp = ex.pola.slice(ex.pola.indexOf(f) + 1, filled < 0 ? undefined : ex.pola.indexOf(f) + 1 + filled);
+      const any = grp.some(x => { const v = d[x.id]; return Array.isArray(v) ? v.length : v != null && v !== ""; });
+      out += `<details class="opt${c}"${any ? " open" : ""}><summary><span class="opt-tag">Opcjonalnie</span><span class="sec${c}">${esc(f.l)}</span></summary><div class="opt-body">${f.h ? `<p class="hint">${esc(f.h)}</p>` : ""}`;
+      open = true; return;
+    }
+    out += fieldHTML(f, d[f.id], d);
+  });
+  if (open) out += "</div></details>";
+  return out;
 }
 
 function vWpis(m, p) {
@@ -342,8 +364,8 @@ function vWpis(m, p) {
   setHeader(ex.tytul, "#/cwiczenie/" + ex.id); setTab("cwiczenia");
   m.innerHTML = `<form class="entry" onsubmit="return false">
     <details class="howto"><summary>Jak to zrobić?</summary>${opisHTML(ex)}</details>
-    <label class="fld when"><span class="lbl">Kiedy to było?</span><input type="datetime-local" id="when" value="${toLocalInput(new Date(e.when))}"></label>
-    ${ex.pola.map(f => fieldHTML(f, e.data[f.id], e.data)).join("")}
+    ${ex.bezDaty ? "" : `<label class="fld when"><span class="lbl">Kiedy to było?</span><input type="datetime-local" id="when" value="${toLocalInput(new Date(e.when))}"></label>`}
+    ${polaHTML(ex, e.data)}
     <div class="entry-foot"><button type="button" class="btn big" id="done">Gotowe</button>${isNew ? "" : `<button type="button" class="btn danger ghost" id="del">Usuń wpis</button>`}</div>
     <p class="meta center">Wpis zapisuje się automatycznie w trakcie pisania.</p></form>`;
   let stored = !isNew;
@@ -355,6 +377,7 @@ function vWpis(m, p) {
   const form = $(".entry", m);
   const grow = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
   $$("textarea", form).forEach(grow);
+  $$("details.opt", form).forEach(d => d.addEventListener("toggle", () => $$("textarea", d).forEach(grow)));
   form.addEventListener("input", ev => {
     const t = ev.target;
     if (t.id === "when") { if (t.value) { e.when = new Date(t.value).toISOString(); commit(); } return; }
@@ -372,8 +395,9 @@ function vWpis(m, p) {
       $$("button", box).forEach(x => x.classList.toggle("on", Number(x.dataset.v) === e.data[k]));
       box.parentElement.querySelector("output").textContent = e.data[k] == null ? "" : e.data[k] + (t === "pct" ? "%" : "/10");
     } else if (t === "chips") {
-      const arr = new Set(e.data[k] || []); const v = b.dataset.v;
-      arr.has(v) ? arr.delete(v) : arr.add(v); e.data[k] = [...arr]; b.classList.toggle("on");
+      const set = new Set(arr(e.data[k])), v = b.dataset.v, mx = (ex.pola.find(x => x.id === k) || {}).max;
+      if (!set.has(v) && mx && set.size >= mx) { toast(`Możesz wybrać najwyżej ${mx}`); return; }
+      set.has(v) ? set.delete(v) : set.add(v); e.data[k] = [...set]; b.classList.toggle("on");
     } else {
       const v = b.dataset.v; e.data[k] = e.data[k] === v ? null : v;
       $$("button", box).forEach(x => x.classList.toggle("on", x.dataset.v === e.data[k]));
@@ -387,12 +411,13 @@ function vWpis(m, p) {
   });
 }
 
+const arr = v => Array.isArray(v) ? v : v ? [v] : [];
 function fmtVal(f, d) {
   const v = d[f.id];
   if (f.t === "scale") return v == null ? "" : `${v}/10`;
   if (f.t === "pct") return v == null ? "" : `${v}%`;
   if (f.t === "num") return v == null || v === "" ? "" : `${v} ${f.jedn || ""}`;
-  if (f.t === "chips") { const a = [...(v || [])]; if (d[f.id + "_inne"]) a.push(d[f.id + "_inne"]); return a.join(", "); }
+  if (f.t === "chips") { const a = [...arr(v)]; if (d[f.id + "_inne"]) a.push(d[f.id + "_inne"]); return a.join(", "); }
   if (f.t === "choice") { const a = v ? [v] : []; if (d[f.id + "_inne"]) a.push(d[f.id + "_inne"]); return a.join(", "); }
   return v || "";
 }
@@ -400,7 +425,7 @@ function fmtVal(f, d) {
 function vKarta(m, p) {
   const e = S.entries.find(x => x.id === p[1]); if (!e) return (location.hash = "#/cwiczenia");
   const ex = exById(e.ex);
-  setHeader(ex.tytul, "#/cwiczenie/" + ex.id); setTab("cwiczenia");
+  setHeader(e.data.nazwa || ex.tytul, "#/cwiczenie/" + ex.id); setTab("cwiczenia");
   m.innerHTML = `<article class="karta"><span class="pill">${esc(ex.tytul)}</span><h1>${esc(e.data.nazwa || ex.tytul)}</h1>
     ${ex.pola.filter(f => f.id !== "nazwa" && f.t !== "sec" && fmtVal(f, e.data)).map(f => `<section class="${f.c ? "c-" + f.c : ""}"><h3>${esc(f.l)}</h3><p>${esc(fmtVal(f, e.data)).replace(/\n/g, "<br>")}</p></section>`).join("")}</article>
     <a class="btn ghost" href="#/wpis/${ex.id}/${e.id}">Edytuj</a>`;
