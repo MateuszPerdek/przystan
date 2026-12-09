@@ -1,7 +1,7 @@
 /* Przystań – service worker: działa offline, zawsze najpierw próbuje pobrać najnowszą wersję z sieci. */
-const CACHE = "przystan-v3";
+const CACHE = "przystan-v4";
 const FILES = ["./", "./index.html", "./styles.css", "./fonts.css", "./manifest.webmanifest", "./polityka-prywatnosci.html",
-  "./js/app.js", "./js/content-lessons.js", "./js/content-exercises.js",
+  "./js/app.js", "./js/content-lessons.js", "./js/content-exercises.js", "./js/content-posts.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
   "./fonts/inter-latin-400-normal.woff2", "./fonts/inter-latin-500-normal.woff2", "./fonts/inter-latin-600-normal.woff2", "./fonts/inter-latin-ext-400-normal.woff2", "./fonts/inter-latin-ext-500-normal.woff2", "./fonts/inter-latin-ext-600-normal.woff2", "./fonts/lora-latin-400-italic.woff2", "./fonts/lora-latin-400-normal.woff2", "./fonts/lora-latin-500-italic.woff2", "./fonts/lora-latin-500-normal.woff2", "./fonts/lora-latin-600-normal.woff2", "./fonts/lora-latin-ext-400-italic.woff2", "./fonts/lora-latin-ext-400-normal.woff2", "./fonts/lora-latin-ext-500-italic.woff2", "./fonts/lora-latin-ext-500-normal.woff2", "./fonts/lora-latin-ext-600-normal.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

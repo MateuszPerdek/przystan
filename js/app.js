@@ -4,7 +4,7 @@
 const CONFIG = {
   nazwa: "Przystań",
   gabinet: "Terapia Perdek",
-  wersja: "1.1.0",
+  wersja: "1.2.0",
   /* Adres wersji internetowej (GitHub Pages) – potrzebny w aplikacji natywnej do tworzenia linków z zadaniami */
   adresWWW: "https://mateuszperdek.github.io/przystan/",
   autor: "Mateusz Perdek, Terapia Perdek",
@@ -52,7 +52,7 @@ const ART = {
 
 /* ───────── dane ───────── */
 const KEY = "przystan.v1";
-const def = () => ({ entries: [], read: {}, settings: { name: "", hideInstall: false }, tasks: { items: [], od: null }, lastExport: null, reminders: defaultReminders() });
+const def = () => ({ entries: [], read: {}, czytane: {}, settings: { name: "", hideInstall: false }, tasks: { items: [], od: null }, lastExport: null, reminders: defaultReminders() });
 function defaultReminders() {
   return [
     { id: 1, on: false, h: "09:00", ex: "pauza", txt: "Pauza: co teraz czuję i czego potrzebuję?" },
@@ -99,18 +99,19 @@ function render() {
   const p = h.split("/").filter(Boolean).map(decodeURIComponent);
   const main = $("#main");
   curRoute = p[0] || "start";
-  const views = { szukaj: vSzukaj, zadania: vNoweZadania, przypomnienia: vPrzypomnienia, start: vStart, wiedza: vWiedza, lekcja: vLekcja, cwiczenia: vCwiczenia, cwiczenie: vCwiczenie, wpis: vWpis, karta: vKarta, raport: vRaport, wiecej: vWiecej, terapeuta: vTerapeuta, instalacja: vInstalacja };
+  const views = { szukaj: vSzukaj, zadania: vNoweZadania, przypomnienia: vPrzypomnienia, start: vStart, wiedza: vWiedza, lekcja: vLekcja, cwiczenia: vCwiczenia, cwiczenie: vCwiczenie, wpis: vWpis, karta: vKarta, czytelnia: vCzytelnia, czytaj: vCzytaj, raport: vRaport, wiecej: vWiecej, terapeuta: vTerapeuta, instalacja: vInstalacja };
   (views[curRoute] || vStart)(main, p);
+  czytelniaKropka();
   window.scrollTo(0, 0);
 }
 addEventListener("hashchange", render);
 
 /* ───────── NOWOŚCI (karta na ekranie Start, znika po „Rozumiem”) ───────── */
 const NOWOSCI = {
-  id: "2026-12-wersja-1-1",
-  tytul: "Nowości w aplikacji",
-  tekst: "Twoje karty przypominające znajdziesz teraz na ekranie Start. W etapie z ćwiczeniami Zdrowego Dorosłego czekają trzy nowe ćwiczenia, a dzienniki mają uporządkowane listy emocji i potrzeb.",
-  przycisk: "Zobacz ćwiczenia", link: "#/cwiczenia"
+  id: "2026-12-czytelnia",
+  tytul: "Nowość: Czytelnia",
+  tekst: "Na dolnym pasku pojawiła się zakładka Czytelnia. Znajdziesz w niej artykuły, wpisy blogowe, ogłoszenia gabinetu i polecane teksty. Kropka przy zakładce oznacza, że jest coś nowego.",
+  przycisk: "Otwórz Czytelnię", link: "#/czytelnia"
 };
 
 /* ───────── WYSZUKIWANIE ───────── */
@@ -122,7 +123,8 @@ function searchIndex() {
   if (SIDX) return SIDX;
   const L = LEKCJE.map(l => { const et = etapById(l.etap); const txt = stripHtml(l.html); return { typ: "lk", href: `#/lekcja/${l.id}`, tytul: l.tytul, sub: et.dodatkowy ? et.tytul : `Moduł ${et.id} · ${et.tytul}`, title: norm(l.tytul), body: l.opis + " " + txt }; });
   const C = CWICZENIA.map(c => { const o = c.opis || {}; const txt = [c.krotko, c.kiedy, o.cel, o.kiedy, (o.kroki || []).join(" "), o.przyklad, (o.wskazowki || []).join(" "), (c.pola || []).map(f => f.l + " " + (f.h || "")).join(" ")].join(" "); return { typ: "cw", href: `#/cwiczenie/${c.id}`, tytul: c.tytul, sub: c.krotko, title: norm(c.tytul), body: txt }; });
-  SIDX = L.concat(C).map(x => Object.assign(x, { nbody: norm(x.body) }));
+  const W = (typeof WPISY !== "undefined" ? WPISY : []).map(w => ({ typ: "cz", href: `#/czytaj/${w.id}`, tytul: w.tytul, sub: w.lead, title: norm(w.tytul), body: w.lead + " " + stripHtml(w.tresc) + " " + (w.zrodlo || "") }));
+  SIDX = L.concat(C, W).map(x => Object.assign(x, { nbody: norm(x.body) }));
   return SIDX;
 }
 function snippet(text, nq) {
@@ -154,12 +156,13 @@ function vSzukaj(m, p) {
     $(".sugg").hidden = !!nq.length;
     if (!nq.length) { res.innerHTML = `<p class="lead">Wpisz słowo, a znajdę je w lekcjach, ćwiczeniach i w Twoich wpisach. Polskie znaki nie są konieczne.</p>`; return; }
     const hits = searchIndex().map(x => { if (!nq.every(w => x.title.includes(w) || x.nbody.includes(w))) return null; const sc = nq.reduce((s, w) => s + (x.title.includes(w) ? 10 : 0) + Math.min(5, x.nbody.split(w).length - 1), 0); return { x, sc }; }).filter(Boolean).sort((a, b) => b.sc - a.sc);
-    const lk = hits.filter(h => h.x.typ === "lk"), cw = hits.filter(h => h.x.typ === "cw");
+    const lk = hits.filter(h => h.x.typ === "lk"), cw = hits.filter(h => h.x.typ === "cw"), cz = hits.filter(h => h.x.typ === "cz");
     const mine = S.entries.map(e => { const ex = exById(e.ex); if (!ex) return null; const txt = (ex.pola || []).map(f => fmtVal(f, e.data)).filter(Boolean).join(" · "); const all = norm(ex.tytul + " " + txt); return nq.every(w => all.includes(w)) ? { e, ex, txt } : null; }).filter(Boolean).sort((a, b) => b.e.when.localeCompare(a.e.when)).slice(0, 30);
-    const item = h => `<a class="item" href="${h.x.href}"><span class="tag ${h.x.typ === "lk" ? "t-lk" : "t-cw"}">${h.x.typ === "lk" ? "lekcja" : "ćwiczenie"}</span><span class="it">${esc(h.x.tytul)}<small>${snippet(h.x.body, nq) || esc(h.x.sub)}</small></span>${ICON.chev}</a>`;
+    const item = h => `<a class="item" href="${h.x.href}"><span class="tag t-${h.x.typ}">${{ lk: "lekcja", cw: "ćwiczenie", cz: "czytelnia" }[h.x.typ]}</span><span class="it">${esc(h.x.tytul)}<small>${snippet(h.x.body, nq) || esc(h.x.sub)}</small></span>${ICON.chev}</a>`;
     let html = "";
     if (lk.length) html += `<h2 class="h2">Lekcje (${lk.length})</h2><div class="list">${lk.map(item).join("")}</div>`;
     if (cw.length) html += `<h2 class="h2">Ćwiczenia (${cw.length})</h2><div class="list">${cw.map(item).join("")}</div>`;
+    if (cz.length) html += `<h2 class="h2">Czytelnia (${cz.length})</h2><div class="list">${cz.map(item).join("")}</div>`;
     if (mine.length) html += `<h2 class="h2">Moje wpisy (${mine.length})</h2><div class="list">${mine.map(({ e, ex, txt }) => `<a class="item" href="${ex.karta ? `#/karta/${e.id}` : `#/wpis/${ex.id}/${e.id}`}"><span class="it"><small class="date">${esc(fmtDT(e.when))} · ${esc(ex.tytul)}</small><span>${snippet(txt, nq) || esc(txt.slice(0, 140))}</span></span>${ICON.chev}</a>`).join("")}</div>`;
     res.innerHTML = html || `<div class="card soft"><p>Nic nie znalazłem dla „${esc(q.value)}”. Spróbuj krótszego słowa albo innej formy, np. „samotn” zamiast „samotnością”.</p></div>`;
   };
@@ -189,6 +192,9 @@ function vStart(m) {
     html += `<div class="card install"><b>Dodaj aplikację do ekranu głównego</b><p>Będzie działać jak zwykła aplikacja, także bez internetu.</p>${isIOS() ? `<p><b>Masz ją już na ekranie?</b> Otwórz ją z ikony. Tam są Twoje wpisy.</p>` : ""}
       <div class="row">${installEvt ? `<button class="btn" id="do-install">Zainstaluj</button>` : `<a class="btn" href="#/instalacja">Jak to zrobić?</a>`}<button class="btn ghost" id="hide-install">Nie teraz</button></div></div>`;
   }
+
+  const noweCz = wpisyPosortowane().filter(w => !S.czytane[w.id]).slice(0, 2);
+  if (noweCz.length) html += `<h2 class="h2">Nowe w Czytelni</h2><div class="list">${noweCz.map(wpisItem).join("")}</div>`;
 
   const karty = S.entries.filter(e => e.ex === "karta").sort((a, b) => (a.data.nazwa || "").localeCompare(b.data.nazwa || "", "pl"));
   if (karty.length) {
@@ -263,6 +269,44 @@ function vLekcja(m, p) {
       ${nxt ? `<a class="btn ghost" href="#/lekcja/${nxt.id}">Dalej: ${esc(nxt.tytul)} ${ICON.chev}</a>` : ""}
     </div>`;
   $("#mark").onclick = () => { if (S.read[l.id]) delete S.read[l.id]; else S.read[l.id] = new Date().toISOString(); save(); render(); };
+}
+
+/* ───────── CZYTELNIA ───────── */
+const wpisyPosortowane = () => (typeof WPISY !== "undefined" ? WPISY : []).slice().sort((a, b) => (b.przypiety ? 1 : 0) - (a.przypiety ? 1 : 0) || b.data.localeCompare(a.data));
+const wpisById = id => (typeof WPISY !== "undefined" ? WPISY : []).find(w => w.id === id);
+const fmtData = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d; } };
+const typWpisu = w => (TYPY_WPISOW[w.typ] || TYPY_WPISOW.artykul);
+function wpisItem(w) {
+  const nowy = !S.czytane[w.id];
+  return `<a class="item wpis-it" href="#/czytaj/${w.id}"><span class="tag t-${esc(w.typ)}">${esc(typWpisu(w).nazwa)}</span><span class="it"><span>${nowy ? `<span class="dot-new" aria-label="nowe"></span>` : ""}${esc(w.tytul)}</span><small>${esc(w.lead || "")}</small><small class="meta">${w.przypiety ? "przypięte · " : ""}${esc(fmtData(w.data))}${w.min ? ` · ${w.min} min` : ""}${w.typ === "link" && w.zrodlo ? ` · ${esc(w.zrodlo)}` : ""}</small></span>${ICON.chev}</a>`;
+}
+let czFiltr = "";
+function vCzytelnia(m) {
+  setHeader("Czytelnia"); setTab("czytelnia");
+  const all = wpisyPosortowane();
+  const typy = Object.keys(TYPY_WPISOW).filter(t => all.some(w => w.typ === t));
+  const lista = czFiltr ? all.filter(w => w.typ === czFiltr) : all;
+  m.innerHTML = `<p class="lead">Artykuły, wpisy blogowe, ogłoszenia i polecane teksty. Nowe wpisy mają kropkę.</p>
+    ${typy.length > 1 ? `<div class="chips cz-filtr"><button type="button" data-t="" class="${czFiltr ? "" : "on"}">Wszystko</button>${typy.map(t => `<button type="button" data-t="${t}" class="${czFiltr === t ? "on" : ""}">${esc(TYPY_WPISOW[t].mn)}</button>`).join("")}</div>` : ""}
+    ${lista.length ? `<div class="list">${lista.map(wpisItem).join("")}</div>` : `<div class="card soft"><p>Na razie nie ma tu wpisów. Zajrzyj później.</p></div>`}`;
+  $$(".cz-filtr button").forEach(b => b.onclick = () => { czFiltr = b.dataset.t; render(); });
+}
+function vCzytaj(m, p) {
+  const w = wpisById(p[1]); if (!w) return (location.hash = "#/czytelnia");
+  setHeader("Czytelnia", "#/czytelnia"); setTab("czytelnia");
+  if (!S.czytane[w.id]) { S.czytane[w.id] = new Date().toISOString(); save(); }
+  const link = w.typ === "link" && w.url;
+  m.innerHTML = `<article class="lesson wpis"><span class="pill">${esc(typWpisu(w).nazwa)}</span><h1>${esc(w.tytul)}</h1>
+    <p class="meta">${esc(fmtData(w.data))}${w.min ? ` · ${w.min} min czytania` : ""}${w.zrodlo ? ` · ${esc(w.zrodlo)}` : ""}</p>
+    ${w.lead ? `<p class="wpis-lead">${esc(w.lead)}</p>` : ""}
+    ${w.tresc || ""}
+    ${link ? `<p><a class="btn" href="${esc(w.url)}" target="_blank" rel="noopener">Otwórz tekst ${ICON.chev}</a></p><p class="meta">Tekst otworzy się na innej stronie, poza aplikacją.</p>` : ""}
+  </article>
+  <div class="lesson-foot"><a class="btn ghost" href="#/czytelnia">Wszystkie wpisy</a></div>`;
+}
+function czytelniaKropka() {
+  const a = document.querySelector('.tabbar a[data-tab="czytelnia"]'); if (!a) return;
+  a.classList.toggle("nowe", (typeof WPISY !== "undefined" ? WPISY : []).some(w => !S.czytane[w.id]));
 }
 
 /* ───────── ĆWICZENIA ───────── */
