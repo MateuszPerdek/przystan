@@ -193,6 +193,19 @@ function vStart(m) {
       <div class="row">${installEvt ? `<button class="btn" id="do-install">Zainstaluj</button>` : `<a class="btn" href="#/instalacja">Jak to zrobić?</a>`}<button class="btn ghost" id="hide-install">Nie teraz</button></div></div>`;
   }
 
+  const celeK = S.entries.filter(e => e.ex === "cele").sort((a, b) => b.when.localeCompare(a.when))[0];
+  if (celeK) {
+    const oc = S.entries.filter(e => e.ex === "cele-postep" && e.when >= celeK.when).sort((a, b) => a.when.localeCompare(b.when));
+    const ost = oc[oc.length - 1];
+    const wiersze = [1, 2, 3].filter(i => celeK.data["c" + i + "_cel"]).map(i => {
+      const start = celeK.data["c" + i + "_teraz"], teraz = ost && ost.data["p" + i] != null ? ost.data["p" + i] : start;
+      return `<li><span class="cel-t">${esc(celeK.data["c" + i + "_cel"])}</span>${teraz != null ? `<span class="cel-pasek"><i style="width:${teraz * 10}%"></i></span><small>${teraz}/10${start != null && teraz !== start ? ` (start ${start})` : ""}</small>` : ""}</li>`;
+    }).join("");
+    html += `<h2 class="h2">Moje cele</h2><div class="card cele-start"><ul>${wiersze}</ul>
+      <div class="cele-btn"><a class="btn ghost" href="#/karta/${celeK.id}">Moje cele i wykres</a><a class="btn" href="#/wpis/cele-postep/nowy">Oceń postęp</a></div>
+      ${ost ? `<small class="meta">Ostatnia ocena: ${esc(fmtDT(ost.when))}</small>` : `<small class="meta">Nie oceniałeś(-aś) jeszcze postępu.</small>`}</div>`;
+  }
+
   const noweCz = wpisyPosortowane().filter(w => !S.czytane[w.id]).slice(0, 2);
   if (noweCz.length) html += `<h2 class="h2">Nowe w Czytelni</h2><div class="list">${noweCz.map(wpisItem).join("")}</div>`;
 
