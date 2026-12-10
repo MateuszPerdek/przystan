@@ -4,7 +4,7 @@
 const CONFIG = {
   nazwa: "Przystań",
   gabinet: "Terapia Perdek",
-  wersja: "1.2.0",
+  wersja: "1.3.0",
   /* Adres wersji internetowej (GitHub Pages) – potrzebny w aplikacji natywnej do tworzenia linków z zadaniami */
   adresWWW: "https://mateuszperdek.github.io/przystan/",
   autor: "Mateusz Perdek, Terapia Perdek",
@@ -108,10 +108,10 @@ addEventListener("hashchange", render);
 
 /* ───────── NOWOŚCI (karta na ekranie Start, znika po „Rozumiem”) ───────── */
 const NOWOSCI = {
-  id: "2026-12-czytelnia",
-  tytul: "Nowość: Czytelnia",
-  tekst: "Na dolnym pasku pojawiła się zakładka Czytelnia. Znajdziesz w niej artykuły, wpisy blogowe, ogłoszenia gabinetu i polecane teksty. Kropka przy zakładce oznacza, że jest coś nowego.",
-  przycisk: "Otwórz Czytelnię", link: "#/czytelnia"
+  id: "2026-12-cele",
+  tytul: "Nowości: Czytelnia i cele terapii",
+  tekst: "Na dolnym pasku jest nowa zakładka Czytelnia z artykułami i ogłoszeniami. W ćwiczeniach (etap 1) znajdziesz arkusz „Moje cele terapii” oraz cotygodniowy „Postęp w celach” z wykresem.",
+  przycisk: "Otwórz arkusz celów", link: "#/cwiczenie/cele"
 };
 
 /* ───────── WYSZUKIWANIE ───────── */
@@ -466,12 +466,51 @@ function fmtVal(f, d) {
   return v || "";
 }
 
+function kartaPola(ex, e) {
+  const P = ex.pola; let out = "";
+  P.forEach((f, i) => {
+    if (f.id === "nazwa") return;
+    if (f.t === "sec") {
+      const nx = P.slice(i + 1); const k = nx.findIndex(x => x.t === "sec"); const grp = k < 0 ? nx : nx.slice(0, k);
+      if (grp.some(x => fmtVal(x, e.data))) out += `<h2 class="karta-sec">${esc(f.l)}</h2>`;
+      return;
+    }
+    const v = fmtVal(f, e.data); if (!v) return;
+    out += `<section class="${f.c ? "c-" + f.c : ""}"><h3>${esc(f.l)}</h3><p>${esc(v).replace(/\n/g, "<br>")}</p></section>`;
+  });
+  return out;
+}
+const dzien = d => new Date(d).toLocaleDateString("pl-PL", { day: "numeric", month: "numeric" });
+function celeWykres(karta) {
+  const cele = [1, 2, 3].filter(i => karta.data["c" + i + "_cel"]);
+  if (!cele.length) return "";
+  const oceny = S.entries.filter(e => e.ex === "cele-postep" && e.when >= karta.when).sort((a, b) => a.when.localeCompare(b.when));
+  const W = 320, H = 120, pl = 22, pr = 8, pt = 8, pb = 18;
+  const wykres = i => {
+    const pts = [];
+    if (karta.data["c" + i + "_teraz"] != null) pts.push({ d: karta.when, v: karta.data["c" + i + "_teraz"] });
+    oceny.forEach(e => { if (e.data["p" + i] != null) pts.push({ d: e.when, v: e.data["p" + i] }); });
+    if (!pts.length) return `<p class="meta">Brak ocen. Oceń postęp w ćwiczeniu „Postęp w celach”.</p>`;
+    const n = pts.length, x = j => pl + (n === 1 ? (W - pl - pr) / 2 : j * (W - pl - pr) / (n - 1)), y = v => pt + (10 - v) * (H - pt - pb) / 10;
+    const grid = [0, 5, 10].map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="g"/><text x="${pl - 5}" y="${y(v) + 4}" class="lb" text-anchor="end">${v}</text>`).join("");
+    const line = n > 1 ? `<polyline points="${pts.map((p, j) => x(j) + "," + y(p.v)).join(" ")}" class="ln"/>` : "";
+    const dots = pts.map((p, j) => `<circle cx="${x(j)}" cy="${y(p.v)}" r="4" class="pt"/>`).join("");
+    const dates = n > 1 ? `<text x="${x(0)}" y="${H - 3}" class="lb">${esc(dzien(pts[0].d))}</text><text x="${x(n - 1)}" y="${H - 3}" class="lb" text-anchor="end">${esc(dzien(pts[n - 1].d))}</text>` : "";
+    const zm = n > 1 ? pts[n - 1].v - pts[0].v : 0;
+    return `<svg viewBox="0 0 ${W} ${H}" class="cel-wykres" role="img" aria-label="Postęp w celu ${i}">${grid}${line}${dots}${dates}</svg>
+      <p class="meta">Start: ${pts[0].v}/10 · teraz: ${pts[n - 1].v}/10${n > 1 ? ` · zmiana: ${zm > 0 ? "+" : ""}${zm}` : ""} · ocen: ${n}</p>`;
+  };
+  return `<section class="card cel-postep"><h2 class="h2">Postęp w celach</h2>
+    ${cele.map(i => `<div class="cel-blok"><h3>Cel ${i}</h3><p>${esc(karta.data["c" + i + "_cel"])}</p>${wykres(i)}</div>`).join("")}
+    <a class="btn" href="#/wpis/cele-postep/nowy">Oceń postęp</a></section>`;
+}
 function vKarta(m, p) {
   const e = S.entries.find(x => x.id === p[1]); if (!e) return (location.hash = "#/cwiczenia");
   const ex = exById(e.ex);
   setHeader(e.data.nazwa || ex.tytul, "#/cwiczenie/" + ex.id); setTab("cwiczenia");
   m.innerHTML = `<article class="karta"><span class="pill">${esc(ex.tytul)}</span><h1>${esc(e.data.nazwa || ex.tytul)}</h1>
-    ${ex.pola.filter(f => f.id !== "nazwa" && f.t !== "sec" && fmtVal(f, e.data)).map(f => `<section class="${f.c ? "c-" + f.c : ""}"><h3>${esc(f.l)}</h3><p>${esc(fmtVal(f, e.data)).replace(/\n/g, "<br>")}</p></section>`).join("")}</article>
+    ${kartaPola(ex, e)}</article>
+    ${ex.id === "cele" ? celeWykres(e) : ""}
     <a class="btn ghost" href="#/wpis/${ex.id}/${e.id}">Edytuj</a>`;
 }
 

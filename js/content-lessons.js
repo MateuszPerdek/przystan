@@ -204,7 +204,7 @@ const LEKCJE = [
 /* ───────────── MODUŁ 1 · PODSTAWY ───────────── */
 { id: "a1-1", etap: 1, min: 5, tytul: "Terapia afirmatywna: od czego zaczynamy",
   opis: "Co znaczy, że terapia jest afirmatywna, z czego korzysta i jak używać tej aplikacji.",
-  cwiczenia: ["pauza"],
+  cwiczenia: ["cele", "pauza"],
   html: `
 <p>Ta aplikacja powstała dla osób LGBTQ+ w terapii: gejów, lesbijek, osób biseksualnych, transpłciowych, niebinarnych, aseksualnych i wszystkich, którzy szukają dla siebie innego słowa. Pomaga między sesjami: daje wiedzę, ćwiczenia i miejsce na notatki.</p>
 <h3>Co znaczy „afirmatywna”?</h3>

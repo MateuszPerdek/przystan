@@ -1,5 +1,5 @@
 /* Przystań – service worker: działa offline, zawsze najpierw próbuje pobrać najnowszą wersję z sieci. */
-const CACHE = "przystan-v4";
+const CACHE = "przystan-v5";
 const FILES = ["./", "./index.html", "./styles.css", "./fonts.css", "./manifest.webmanifest", "./polityka-prywatnosci.html",
   "./js/app.js", "./js/content-lessons.js", "./js/content-exercises.js", "./js/content-posts.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
