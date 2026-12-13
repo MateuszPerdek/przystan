@@ -1,5 +1,5 @@
 {
-  "name": "Przystań – Terapia Perdek",
+  "name": "Przystań – Po swojemu",
   "short_name": "Przystań",
   "description": "Wiedza i ćwiczenia dla osób LGBTQ+ w terapii: samotność, wstyd, seks i bliskość, związki.",
   "lang": "pl",
@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F3EEE8",
-  "theme_color": "#2D4550",
+  "background_color": "#F4EBDD",
+  "theme_color": "#1E5552",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

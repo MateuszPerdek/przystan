@@ -1,4 +1,4 @@
-/* © 2026 Mateusz Perdek, Terapia Perdek. Wszelkie prawa zastrzeżone. Kopiowanie i rozpowszechnianie bez pisemnej zgody autora zabronione. */
+/* © 2026 Mateusz Perdek, Po swojemu. Wszelkie prawa zastrzeżone. Kopiowanie i rozpowszechnianie bez pisemnej zgody autora zabronione. */
 /* Przystań – treści edukacyjne dla osób LGBTQ+ (ścieżka wiedzy w modułach)
    Każda lekcja: id, etap, tytul, min (czas czytania), opis, html, cwiczenia (powiązane ćwiczenia). */
 

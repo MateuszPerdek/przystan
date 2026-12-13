@@ -1,4 +1,4 @@
-/* © 2026 Mateusz Perdek, Terapia Perdek. Wszelkie prawa zastrzeżone. Kopiowanie i rozpowszechnianie bez pisemnej zgody autora zabronione. */
+/* © 2026 Mateusz Perdek, Po swojemu. Wszelkie prawa zastrzeżone. Kopiowanie i rozpowszechnianie bez pisemnej zgody autora zabronione. */
 /* Przystań – ćwiczenia i dzienniki, pogrupowane według etapów terapii.
    Typy pól: text, area, scale (0–10), pct (0–100%), chips (wielokrotny wybór), choice (jeden wybór),
    num (liczba z jednostką), sec (nagłówek kroku).

@@ -1,13 +1,13 @@
-/* Przystań – aplikacja dla osób LGBTQ+ w terapii (Terapia Perdek)
+/* Przystań – aplikacja dla osób LGBTQ+ w terapii (Po swojemu)
    Dane zapisują się wyłącznie w pamięci urządzenia (localStorage). Nic nie jest wysyłane na serwer. */
 
 const CONFIG = {
   nazwa: "Przystań",
-  gabinet: "Terapia Perdek",
+  gabinet: "Po swojemu",
   wersja: "1.3.0",
   /* Adres wersji internetowej (GitHub Pages) – potrzebny w aplikacji natywnej do tworzenia linków z zadaniami */
   adresWWW: "https://mateuszperdek.github.io/przystan/",
-  autor: "Mateusz Perdek, Terapia Perdek",
+  autor: "Mateusz Perdek, Po swojemu",
   rok: "2026"
 };
 const COPYRIGHT = `© ${CONFIG.rok} ${CONFIG.autor}. Wszelkie prawa zastrzeżone. Treści i materiały aplikacji (teksty, ćwiczenia, grafiki) są utworami chronionymi prawem autorskim i są przeznaczone wyłącznie do osobistego użytku pacjentów gabinetu. Kopiowanie, rozpowszechnianie, publikowanie i wykorzystywanie ich w całości lub w części, w tym w celach zarobkowych lub w pracy z innymi osobami, bez pisemnej zgody autora jest zabronione.`;
@@ -43,9 +43,9 @@ const LOGO = `<svg class="logo" viewBox="0 0 44 40" aria-hidden="true"><path d="
 const ART = {
   glowa: `<svg viewBox="0 0 220 220" role="img" aria-label="Ilustracja: głowa z otwartym oknem">
     <defs><filter id="pc" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".25"/></filter></defs>
-    <path filter="url(#pc)" fill="#A89B90" d="M58 214c2-22-6-34-14-48-17-29-17-75 11-103 27-27 82-29 108 7 13 18 13 37 10 49l14 24c3 6-1 9-7 10l-1 14c2 6-2 10-7 11l2 10c1 9-7 14-18 12l-22-2-2 16z"/>
-    <g filter="url(#pc)"><circle cx="108" cy="92" r="46" fill="#C0907A"/><circle cx="78" cy="104" r="26" fill="#C0907A"/><circle cx="136" cy="112" r="24" fill="#C0907A"/><circle cx="104" cy="126" r="26" fill="#C0907A"/></g>
-    <g fill="none" stroke="#4A6B78" stroke-width="5" stroke-linecap="round" filter="url(#pc)"><ellipse cx="108" cy="102" rx="44" ry="24" transform="rotate(-20 108 102)"/><ellipse cx="108" cy="102" rx="44" ry="24" transform="rotate(40 108 102)"/><ellipse cx="108" cy="102" rx="40" ry="22" transform="rotate(95 108 102)"/></g>
+    <path filter="url(#pc)" fill="#F4EBDD" d="M58 214c2-22-6-34-14-48-17-29-17-75 11-103 27-27 82-29 108 7 13 18 13 37 10 49l14 24c3 6-1 9-7 10l-1 14c2 6-2 10-7 11l2 10c1 9-7 14-18 12l-22-2-2 16z"/>
+    <g filter="url(#pc)"><circle cx="108" cy="92" r="46" fill="#E0533A"/><circle cx="78" cy="104" r="26" fill="#E0533A"/><circle cx="136" cy="112" r="24" fill="#E0533A"/><circle cx="104" cy="126" r="26" fill="#E0533A"/></g>
+    <g fill="none" stroke="#E9B23C" stroke-width="5" stroke-linecap="round" filter="url(#pc)"><ellipse cx="108" cy="102" rx="44" ry="24" transform="rotate(-20 108 102)"/><ellipse cx="108" cy="102" rx="44" ry="24" transform="rotate(40 108 102)"/><ellipse cx="108" cy="102" rx="40" ry="22" transform="rotate(95 108 102)"/></g>
     <g filter="url(#pc)"><rect x="92" y="88" width="32" height="30" fill="#F4EEE6"/><rect x="97" y="93" width="22" height="20" fill="#E5DBD0"/><path d="M92 88l-14-6v42l14-6z" fill="#EDE4D9"/><path d="M124 88l14-6v42l-14-6z" fill="#EDE4D9"/></g>
   </svg>`
 };
@@ -630,9 +630,9 @@ function buildReport(r, withLessons) {
   return `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raport ${esc(S.settings.name || "")} ${toDateInput(r[0])} – ${toDateInput(r[1])}</title>
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1D2430;background:#F3EEE8;margin:0;padding:16px;line-height:1.45}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1D2430;background:#F4EBDD;margin:0;padding:16px;line-height:1.45}
 main{max-width:760px;margin:0 auto}
-header{background:#2D4550;color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px}
+header{background:#1E5552;color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px}
 header h1{margin:0 0 4px;font-size:24px;font-family:Lora,Georgia,serif;font-weight:500} header p{margin:2px 0;opacity:.92}
 .overview,section,.entry{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 section{padding:16px} section .entry{box-shadow:none;border:1px solid #E3DED5;margin:10px 0}
@@ -641,7 +641,7 @@ h2{font-size:18px;margin:0 0 8px} h2 small{font-weight:400;color:#5A6573;font-si
 .when{font-weight:600;color:#4A6B78;margin-bottom:6px;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:14.5px} td{padding:5px 4px;vertical-align:top;border-top:1px solid #F0ECE5}
 td.l{color:#5A6573;width:38%} th.sec{text-align:left;padding:10px 4px 4px;color:#4A6B78;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-.bar{display:inline-block;width:80px;height:8px;background:#E8E4DC;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.bar i{display:block;height:100%;background:#B07C66}
+.bar{display:inline-block;width:80px;height:8px;background:#E8E4DC;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.bar i{display:block;height:100%;background:#E0533A}
 ul{margin:6px 0;padding-left:20px} footer{color:#5A6573;font-size:12px;text-align:center;margin:20px 0}
 @media print{body{background:#fff}section,.entry{break-inside:avoid;box-shadow:none;border:1px solid #ddd}}
 </style></head><body><main>
@@ -910,7 +910,7 @@ function buildIcs(list) {
       `DESCRIPTION:${icsEsc("Otwórz Przystań z ikony na ekranie telefonu i zrób krótki wpis" + (ex ? ": " + ex.tytul : "") + ".")}`,
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(r.txt || "Przystań")}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"].join("\r\n");
   });
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Terapia Perdek//Przystań//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n";
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Po swojemu//Przystań//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n";
 }
 function openIcs(ics) {
   if (isIOS()) { location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); return; }

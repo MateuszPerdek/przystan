@@ -1,4 +1,4 @@
-/* © 2026 Mateusz Perdek, Terapia Perdek. Wszelkie prawa zastrzeżone. */
+/* © 2026 Mateusz Perdek, Po swojemu. Wszelkie prawa zastrzeżone. */
 /* Przystań – Czytelnia: artykuły, wpisy blogowe, ogłoszenia i polecane linki.
 
    JAK DODAĆ NOWY WPIS: skopiuj jeden z bloków { … }, wklej go na górze listy i zmień treść.
