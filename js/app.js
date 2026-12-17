@@ -4,7 +4,7 @@
 const CONFIG = {
   nazwa: "Przystań",
   gabinet: "Po swojemu",
-  wersja: "1.3.0",
+  wersja: "1.4.0",
   /* Adres wersji internetowej (GitHub Pages) – potrzebny w aplikacji natywnej do tworzenia linków z zadaniami */
   adresWWW: "https://mateuszperdek.github.io/przystan/",
   autor: "Mateusz Perdek, Po swojemu",
@@ -110,7 +110,7 @@ addEventListener("hashchange", render);
 const NOWOSCI = {
   id: "2026-12-cele",
   tytul: "Nowości: Czytelnia i cele terapii",
-  tekst: "Na dolnym pasku jest nowa zakładka Czytelnia z artykułami i ogłoszeniami. W ćwiczeniach (etap 1) znajdziesz arkusz „Moje cele terapii” oraz cotygodniowy „Postęp w celach” z wykresem.",
+  tekst: "Na dolnym pasku jest nowa zakładka Czytelnia z artykułami i ogłoszeniami. W ćwiczeniach (etap 1) znajdziesz arkusz „Moje cele w terapii” oraz cotygodniowy „Postęp w celach” z wykresem.",
   przycisk: "Otwórz arkusz celów", link: "#/cwiczenie/cele"
 };
 
